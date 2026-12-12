@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Merry Christmas 🎄</title>
+  <title>3D Christmas Tree &amp; Holiday Seal</title>
   <style>
     * {
       box-sizing: border-box;
@@ -11,300 +11,927 @@
       padding: 0;
     }
 
-    body {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at top, #102542 0%, #071120 70%, #030712 100%);
-      color: #fff;
-      font-family: system-ui, -apple-system, sans-serif;
+    html, body {
+      width: 100%;
+      height: 100%;
       overflow: hidden;
-      position: relative;
+      background: radial-gradient(circle at top, #17325e 0%, #09152b 65%, #040914 100%);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #f8fafc;
+      user-select: none;
     }
 
-    /* พื้นหิมะด้านล่าง */
-    .ground {
+    #canvas-container {
       position: fixed;
-      bottom: -40px;
-      left: -10%;
-      width: 120%;
-      height: 110px;
-      background: linear-gradient(to bottom, #e2e8f0, #cbd5e1);
-      border-radius: 50% 50% 0 0;
-      box-shadow: 0 -10px 30px rgba(255, 255, 255, 0.15);
+      inset: 0;
       z-index: 1;
     }
 
-    .scene {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin-bottom: 30px;
-    }
-
-    /* ดาวบนยอดต้นไม้ */
-    .star {
-      width: 0;
-      height: 0;
-      margin-bottom: -14px;
+    .hud {
+      position: fixed;
+      inset: 0;
       z-index: 10;
-      position: relative;
-      border-right: 26px solid transparent;
-      border-bottom: 18px solid #fde047;
-      border-left: 26px solid transparent;
-      transform: rotate(35deg);
-      filter: drop-shadow(0 0 14px #facc15);
-      animation: starPulse 2s ease-in-out infinite alternate;
-    }
-    .star::before {
-      content: "";
-      position: absolute;
-      top: -12px;
-      left: -17px;
-      border-bottom: 20px solid #fde047;
-      border-left: 8px solid transparent;
-      border-right: 8px solid transparent;
-      transform: rotate(-35deg);
-    }
-    .star::after {
-      content: "";
-      position: absolute;
-      top: 1px;
-      left: -26px;
-      border-right: 26px solid transparent;
-      border-bottom: 18px solid #fde047;
-      border-left: 26px solid transparent;
-      transform: rotate(-70deg);
-    }
-
-    @keyframes starPulse {
-      from { transform: rotate(35deg) scale(0.95); filter: drop-shadow(0 0 10px #facc15); }
-      to   { transform: rotate(35deg) scale(1.1);  filter: drop-shadow(0 0 24px #fef08a); }
-    }
-
-    /* ชั้นใบสน */
-    .tree {
+      pointer-events: none;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      position: relative;
+      justify-content: space-between;
+      padding: 20px;
     }
 
-    .tier {
-      width: 0;
-      height: 0;
-      border-left: solid transparent;
-      border-right: solid transparent;
-      border-bottom: solid #15803d;
-      position: relative;
-      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
-    }
-
-    .tier-1 {
-      border-left-width: 65px;
-      border-right-width: 65px;
-      border-bottom-width: 85px;
-      border-bottom-color: #22c55e;
-      z-index: 4;
-    }
-
-    .tier-2 {
-      border-left-width: 95px;
-      border-right-width: 95px;
-      border-bottom-width: 110px;
-      border-bottom-color: #16a34a;
-      margin-top: -35px;
-      z-index: 3;
-    }
-
-    .tier-3 {
-      border-left-width: 125px;
-      border-right-width: 125px;
-      border-bottom-width: 130px;
-      border-bottom-color: #15803d;
-      margin-top: -45px;
-      z-index: 2;
-    }
-
-    .tier-4 {
-      border-left-width: 155px;
-      border-right-width: 155px;
-      border-bottom-width: 150px;
-      border-bottom-color: #166534;
-      margin-top: -55px;
-      z-index: 1;
-    }
-
-    /* ลำต้น */
-    .trunk {
-      width: 44px;
-      height: 55px;
-      background: linear-gradient(to right, #5c3a21, #784b2a, #4a2e19);
-      border-radius: 0 0 6px 6px;
-      box-shadow: inset 0 6px 10px rgba(0, 0, 0, 0.4);
-    }
-
-    /* ลูกบอลไฟประดับ */
-    .ornament {
-      position: absolute;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      z-index: 6;
-      animation: blink 1.6s infinite alternate;
-      cursor: pointer;
-    }
-
-    @keyframes blink {
-      0%   { opacity: 0.45; transform: scale(0.9); }
-      100% { opacity: 1;    transform: scale(1.15); }
-    }
-
-    /* ข้อความและปุ่มควบคุม */
-    .title {
-      margin-top: 22px;
-      font-size: clamp(1.6rem, 4vw, 2.4rem);
-      font-weight: 700;
-      letter-spacing: 1px;
+    .header {
       text-align: center;
-      background: linear-gradient(90deg, #fef08a, #fca5a5, #86efac);
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+    }
+
+    .header h1 {
+      font-size: clamp(1.5rem, 3.6vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #fef08a, #fca5a5, #86efac, #93c5fd);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      text-shadow: 0 2px 20px rgba(255, 255, 255, 0.15);
+    }
+
+    .header p {
+      margin-top: 6px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      opacity: 0.9;
     }
 
     .controls {
-      margin-top: 14px;
+      pointer-events: auto;
       display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
       gap: 10px;
+      margin-bottom: 6px;
     }
 
     button {
-      padding: 8px 16px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 9px 16px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.65);
       color: #f8fafc;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+      font-weight: 500;
       cursor: pointer;
-      backdrop-filter: blur(6px);
-      transition: background 0.2s, transform 0.15s;
+      backdrop-filter: blur(10px);
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
     }
 
     button:hover {
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(30, 41, 59, 0.88);
+      border-color: rgba(254, 240, 138, 0.55);
       transform: translateY(-1px);
     }
 
-    /* หิมะตก */
-    .snowflake {
-      position: fixed;
-      top: -10px;
-      background: #fff;
-      border-radius: 50%;
-      pointer-events: none;
-      opacity: 0.85;
-      z-index: 5;
-      animation: fall linear infinite;
+    button:active {
+      transform: translateY(0);
     }
 
-    @keyframes fall {
-      to {
-        transform: translateY(105vh);
-      }
+    button.active-music {
+      border-color: rgba(134, 239, 172, 0.65);
+      background: rgba(20, 83, 45, 0.65);
+    }
+
+    .fallback {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: #09152b;
+      color: #f8fafc;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
     }
   </style>
 </head>
 <body>
-  <div class="scene">
-    <div class="star" title="Merry Christmas!"></div>
-    <div class="tree" id="tree">
-      <div class="tier tier-1"></div>
-      <div class="tier tier-2"></div>
-      <div class="tier tier-3"></div>
-      <div class="tier tier-4"></div>
+  <div id="canvas-container"></div>
+
+  <div class="hud">
+    <div class="header">
+      <h1>Merry Christmas 🎄🦭</h1>
+      <p>Drag to orbit &bull; Scroll to zoom &bull; Click the seal or ornaments</p>
     </div>
-    <div class="trunk"></div>
-    <h1 class="title">Merry Christmas &amp; Happy New Year</h1>
+
     <div class="controls">
-      <button id="toggleLights">สลับโหมดไฟ</button>
-      <button id="toggleSnow">เปิด/ปิดหิมะ</button>
+      <button id="toggleMusic">🔇 Play Music</button>
+      <button id="toggleSpin">Pause / Spin</button>
+      <button id="cycleLights">Light Theme</button>
+      <button id="toggleSnow">Toggle Snow</button>
+      <button id="resetCamera">Reset View</button>
     </div>
   </div>
 
-  <div class="ground"></div>
+  <div class="fallback" id="fallback">
+    <div>
+      <h2>Unable to load 3D scene</h2>
+      <p style="margin-top: 8px; color: #94a3b8;">
+        Please ensure WebGL and internet access (for Three.js CDN) are enabled in your browser.
+      </p>
+    </div>
+  </div>
 
-  <script>
-    const tree = document.getElementById("tree");
-    const lightPalettes = [
-      ["#ef4444", "#facc15", "#38bdf8", "#f472b6", "#a78bfa"],
-      ["#fde047", "#fef9c3", "#f59e0b", "#ffffff", "#fcd34d"],
-      ["#38bdf8", "#818cf8", "#e0f2fe", "#c084fc", "#f8fafc"]
-    ];
-    let paletteIndex = 0;
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
 
-    // ตำแหน่งไฟประดับบนต้นไม้ (x เทียบจากกึ่งกลางต้นไม้, y จากยอดต้นไม้)
-    const positions = [
-      { x: -12, y: 55 },  { x: 18, y: 68 },
-      { x: -35, y: 115 }, { x: 5, y: 125 },   { x: 40, y: 132 },
-      { x: -55, y: 185 }, { x: -15, y: 195 }, { x: 25, y: 188 },  { x: 60, y: 202 },
-      { x: -80, y: 260 }, { x: -35, y: 272 }, { x: 10, y: 262 },  { x: 50, y: 278 }, { x: 85, y: 268 },
-      { x: -105, y: 335 },{ x: -55, y: 345 }, { x: -5, y: 338 },  { x: 45, y: 348 }, { x: 100, y: 336 }
-    ];
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-    const ornaments = positions.map((pos, idx) => {
-      const dot = document.createElement("div");
-      dot.className = "ornament";
-      dot.style.left = `calc(50% + ${pos.x}px - 7px)`;
-      dot.style.top = `${pos.y}px`;
-      dot.style.animationDelay = `${(idx % 5) * 0.3}s`;
-      tree.appendChild(dot);
-      return dot;
-    });
+    // ==========================================
+    // Web Audio Christmas Music-Box Synthesizer
+    // ==========================================
+    class ChristmasMusicBox {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.isPlaying = false;
+        this.timerId = null;
+        this.noteIndex = 0;
 
-    function applyPalette(index) {
-      const colors = lightPalettes[index];
-      ornaments.forEach((dot, i) => {
-        const color = colors[i % colors.length];
-        dot.style.backgroundColor = color;
-        dot.style.boxShadow = `0 0 12px ${color}, 0 0 22px ${color}`;
-      });
+        // Note frequencies (Hz)
+        const N = {
+          C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16, B4: 493.88,
+          C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00,
+          C3: 130.81, F3: 174.61, G3: 196.00, A3: 220.00
+        };
+
+        // [melodyFreq, bassFreq, durationInBeats]
+        this.score = [
+          // "We Wish You a Merry Christmas"
+          [N.C4, N.C3, 1],
+          [N.F4, N.F3, 1], [N.F4, null, 0.5], [N.G4, null, 0.5], [N.F4, null, 0.5], [N.E4, null, 0.5],
+          [N.D4, N.Bb4 / 2, 1], [N.D4, null, 1], [N.D4, null, 1],
+          [N.G4, N.G3, 1], [N.G4, null, 0.5], [N.A4, null, 0.5], [N.G4, null, 0.5], [N.F4, null, 0.5],
+          [N.E4, N.C3, 1], [N.C4, null, 1], [N.C4, null, 1],
+          [N.A4, N.A3, 1], [N.A4, null, 0.5], [N.Bb4, null, 0.5], [N.A4, null, 0.5], [N.G4, null, 0.5],
+          [N.F4, N.F3, 1], [N.D4, null, 1], [N.C4, null, 0.5], [N.C4, null, 0.5],
+          [N.D4, N.G3, 1], [N.G4, null, 1], [N.E4, N.C3, 1],
+          [N.F4, N.F3, 2.5], [null, null, 0.5],
+
+          // "Jingle Bells" Chorus
+          [N.A4, N.F3, 1], [N.A4, null, 1], [N.A4, N.F3, 2],
+          [N.A4, N.F3, 1], [N.A4, null, 1], [N.A4, N.F3, 2],
+          [N.A4, N.F3, 1], [N.C5, N.C3, 1], [N.F4, N.F3, 1.5], [N.G4, null, 0.5],
+          [N.A4, N.F3, 3.5], [null, null, 0.5],
+
+          [N.Bb4, N.Bb4 / 2, 1], [N.Bb4, null, 1], [N.Bb4, N.Bb4 / 2, 1.5], [N.Bb4, null, 0.5],
+          [N.Bb4, N.F3, 1], [N.A4, null, 1], [N.A4, N.F3, 1], [N.A4, null, 0.5], [N.A4, null, 0.5],
+          [N.A4, N.C3, 1], [N.G4, null, 1], [N.G4, N.G3, 1], [N.A4, null, 1],
+          [N.G4, N.C3, 2], [N.C5, null, 2],
+
+          [N.A4, N.F3, 1], [N.A4, null, 1], [N.A4, N.F3, 2],
+          [N.A4, N.F3, 1], [N.A4, null, 1], [N.A4, N.F3, 2],
+          [N.A4, N.F3, 1], [N.C5, N.C3, 1], [N.F4, N.F3, 1.5], [N.G4, null, 0.5],
+          [N.A4, N.F3, 3.5], [null, null, 0.5],
+
+          [N.Bb4, N.Bb4 / 2, 1], [N.Bb4, null, 1], [N.Bb4, N.Bb4 / 2, 1.5], [N.Bb4, null, 0.5],
+          [N.Bb4, N.F3, 1], [N.A4, null, 1], [N.A4, N.F3, 1], [N.A4, null, 0.5], [N.A4, null, 0.5],
+          [N.C5, N.C3, 1], [N.C5, null, 1], [N.Bb4, N.G3, 1], [N.G4, null, 1],
+          [N.F4, N.F3, 3.5], [null, null, 1.5]
+        ];
+
+        this.beatDurationMs = 340;
+      }
+
+      initContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = 0.24;
+          this.masterGain.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
+
+      playBellNote(freq, durationSec, isBass = false) {
+        if (!freq || !this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        const overtone = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = isBass ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+
+        overtone.type = "sine";
+        overtone.frequency.setValueAtTime(freq * 2, now);
+
+        const overtoneGain = this.ctx.createGain();
+        overtoneGain.gain.value = isBass ? 0.08 : 0.22;
+
+        const peak = isBass ? 0.28 : 0.42;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(peak, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(durationSec * 1.4, 0.45));
+
+        osc.connect(gain);
+        overtone.connect(overtoneGain);
+        overtoneGain.connect(gain);
+        gain.connect(this.masterGain);
+
+        osc.start(now);
+        overtone.start(now);
+        const stopTime = now + Math.max(durationSec * 1.5, 0.5);
+        osc.stop(stopTime);
+        overtone.stop(stopTime);
+      }
+
+      scheduleNext() {
+        if (!this.isPlaying) return;
+
+        const [melody, bass, beats] = this.score[this.noteIndex];
+        const stepMs = beats * this.beatDurationMs;
+        const durationSec = stepMs / 1000;
+
+        this.playBellNote(melody, durationSec, false);
+        this.playBellNote(bass, durationSec * 1.5, true);
+
+        this.noteIndex = (this.noteIndex + 1) % this.score.length;
+        this.timerId = setTimeout(() => this.scheduleNext(), stepMs);
+      }
+
+      start() {
+        this.initContext();
+        if (this.isPlaying) return;
+        this.isPlaying = true;
+        this.scheduleNext();
+      }
+
+      stop() {
+        this.isPlaying = false;
+        if (this.timerId) {
+          clearTimeout(this.timerId);
+          this.timerId = null;
+        }
+      }
+
+      toggle() {
+        if (this.isPlaying) {
+          this.stop();
+        } else {
+          this.start();
+        }
+        return this.isPlaying;
+      }
     }
 
+    const musicBox = new ChristmasMusicBox();
+    const musicBtn = document.getElementById("toggleMusic");
+
+    function updateMusicButton(playing) {
+      musicBtn.textContent = playing ? "🔊 Mute Music" : "🔇 Play Music";
+      musicBtn.classList.toggle("active-music", playing);
+    }
+
+    musicBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const playing = musicBox.toggle();
+      updateMusicButton(playing);
+    });
+
+    // Auto-start music on first user gesture anywhere if not yet toggled manually
+    let autoStartAttempted = false;
+    function handleFirstInteraction() {
+      if (autoStartAttempted) return;
+      autoStartAttempted = true;
+      if (!musicBox.isPlaying) {
+        musicBox.start();
+        updateMusicButton(true);
+      }
+      window.removeEventListener("pointerdown", handleFirstInteraction);
+    }
+    window.addEventListener("pointerdown", handleFirstInteraction, { once: true });
+
+    // ==========================================
+    // Three.js 3D Scene Setup
+    // ==========================================
+    const container = document.getElementById("canvas-container");
+    const fallback = document.getElementById("fallback");
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    } catch (e) {
+      fallback.style.display = "flex";
+      throw e;
+    }
+
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x0b1933, 0.022);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 120);
+    const defaultCamPos = new THREE.Vector3(0, 3.6, 11.5);
+    camera.position.copy(defaultCamPos);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.set(0, 2.5, 0);
+    controls.minDistance = 4.5;
+    controls.maxDistance = 22;
+    controls.maxPolarAngle = Math.PI / 2 - 0.03;
+
+    // Lighting
+    const ambientLight = new THREE.AmbientLight(0x8fb3e8, 0.9);
+    scene.add(ambientLight);
+
+    const moonLight = new THREE.DirectionalLight(0xdbeafe, 1.5);
+    moonLight.position.set(7, 13, 8);
+    moonLight.castShadow = true;
+    moonLight.shadow.mapSize.set(1024, 1024);
+    moonLight.shadow.camera.near = 2;
+    moonLight.shadow.camera.far = 35;
+    const d = 10;
+    moonLight.shadow.camera.left = -d;
+    moonLight.shadow.camera.right = d;
+    moonLight.shadow.camera.top = d;
+    moonLight.shadow.camera.bottom = -d;
+    scene.add(moonLight);
+
+    const warmGlow = new THREE.PointLight(0xffb74d, 2.2, 12);
+    warmGlow.position.set(0, 2.8, 1.8);
+    scene.add(warmGlow);
+
+    // Snow Ground
+    const groundGeo = new THREE.CylinderGeometry(18, 20, 0.8, 64);
+    const groundMat = new THREE.MeshStandardMaterial({
+      color: 0xeef6ff,
+      roughness: 0.85,
+      metalness: 0.05
+    });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.position.y = -0.4;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Subtle snow mound around tree base
+    const moundGeo = new THREE.SphereGeometry(3.4, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.5);
+    const moundMat = new THREE.MeshStandardMaterial({ color: 0xf4f9ff, roughness: 0.9 });
+    const mound = new THREE.Mesh(moundGeo, moundMat);
+    mound.scale.set(1, 0.16, 1);
+    mound.receiveShadow = true;
+    scene.add(mound);
+
+    // 3D Christmas Tree Group
+    const treeGroup = new THREE.Group();
+    scene.add(treeGroup);
+
+    // Trunk
+    const trunkGeo = new THREE.CylinderGeometry(0.42, 0.62, 1.3, 16);
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c371d, roughness: 0.9 });
+    const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+    trunk.position.y = 0.65;
+    trunk.castShadow = true;
+    trunk.receiveShadow = true;
+    treeGroup.add(trunk);
+
+    // Layered Foliage Tiers
+    const foliageMat = new THREE.MeshStandardMaterial({
+      color: 0x166534,
+      roughness: 0.72,
+      metalness: 0.05
+    });
+    const snowTipMat = new THREE.MeshStandardMaterial({
+      color: 0xf8fafc,
+      roughness: 0.6
+    });
+
+    const tiers = [
+      { radius: 2.55, height: 2.1, y: 2.0 },
+      { radius: 2.05, height: 1.9, y: 3.25 },
+      { radius: 1.55, height: 1.7, y: 4.35 },
+      { radius: 1.05, height: 1.45, y: 5.3 }
+    ];
+
+    tiers.forEach((t, idx) => {
+      const coneGeo = new THREE.ConeGeometry(t.radius, t.height, 24);
+      const cone = new THREE.Mesh(coneGeo, foliageMat);
+      cone.position.y = t.y;
+      cone.castShadow = true;
+      cone.receiveShadow = true;
+      treeGroup.add(cone);
+
+      const capGeo = new THREE.ConeGeometry(t.radius * 0.72, t.height * 0.45, 24);
+      const cap = new THREE.Mesh(capGeo, snowTipMat);
+      cap.position.y = t.y + t.height * 0.28 + idx * 0.02;
+      treeGroup.add(cap);
+    });
+
+    // Glowing Star on Top
+    const starShape = new THREE.Shape();
+    const spikes = 5;
+    const outerR = 0.55;
+    const innerR = 0.25;
+    for (let i = 0; i < spikes * 2; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const angle = (i * Math.PI) / spikes - Math.PI / 2;
+      const x = Math.cos(angle) * r;
+      const y = Math.sin(angle) * r;
+      if (i === 0) starShape.moveTo(x, y);
+      else starShape.lineTo(x, y);
+    }
+    starShape.closePath();
+
+    const starGeo = new THREE.ExtrudeGeometry(starShape, {
+      depth: 0.16,
+      bevelEnabled: true,
+      bevelThickness: 0.04,
+      bevelSize: 0.04,
+      bevelSegments: 2
+    });
+    starGeo.center();
+
+    const starMat = new THREE.MeshStandardMaterial({
+      color: 0xfef08a,
+      emissive: 0xfacc15,
+      emissiveIntensity: 1.4,
+      roughness: 0.2,
+      metalness: 0.4
+    });
+    const starMesh = new THREE.Mesh(starGeo, starMat);
+    starMesh.position.set(0, 6.35, 0);
+    treeGroup.add(starMesh);
+
+    // Ornaments & Fairy Lights
+    const lightPalettes = [
+      [0xef4444, 0xfacc15, 0x38bdf8, 0xf472b6, 0x4ade80],
+      [0xfde047, 0xfbbf24, 0xfef9c3, 0xf97316, 0xffffff],
+      [0x38bdf8, 0x818cf8, 0xe879f9, 0x67e8f9, 0xf8fafc]
+    ];
+    let paletteIdx = 0;
+
+    const interactiveMeshes = [];
+    const ornaments = [];
+    const bulbMeshes = [];
+
+    const ornamentGeo = new THREE.SphereGeometry(0.14, 16, 16);
+    const bulbGeo = new THREE.SphereGeometry(0.065, 10, 10);
+
+    const totalOrnaments = 34;
+    for (let i = 0; i < totalOrnaments; i++) {
+      const progress = i / (totalOrnaments - 1);
+      const y = 1.35 + progress * 4.55;
+      const maxRadiusAtY = THREE.MathUtils.lerp(2.38, 0.35, progress);
+      const angle = i * 2.39996;
+
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: 0xffffff,
+        emissiveIntensity: 0.45,
+        roughness: 0.2,
+        metalness: 0.65
+      });
+
+      const ball = new THREE.Mesh(ornamentGeo, mat);
+      ball.position.set(
+        Math.cos(angle) * maxRadiusAtY,
+        y,
+        Math.sin(angle) * maxRadiusAtY
+      );
+      ball.castShadow = true;
+      ball.userData = { type: "ornament", baseScale: 1, pulsePhase: i * 0.4 };
+      treeGroup.add(ball);
+      ornaments.push(ball);
+      interactiveMeshes.push(ball);
+    }
+
+    const totalBulbs = 64;
+    for (let i = 0; i < totalBulbs; i++) {
+      const progress = i / (totalBulbs - 1);
+      const y = 1.2 + progress * 4.85;
+      const r = THREE.MathUtils.lerp(2.48, 0.22, progress);
+      const angle = progress * Math.PI * 10;
+
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0xfffbeb,
+        emissive: 0xfde047,
+        emissiveIntensity: 1.2,
+        roughness: 0.15
+      });
+
+      const bulb = new THREE.Mesh(bulbGeo, mat);
+      bulb.position.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
+      bulb.userData = { phase: i * 0.35 };
+      treeGroup.add(bulb);
+      bulbMeshes.push(bulb);
+    }
+
+    function applyPalette(idx) {
+      const colors = lightPalettes[idx];
+      ornaments.forEach((ball, i) => {
+        const hex = colors[i % colors.length];
+        ball.material.color.setHex(hex);
+        ball.material.emissive.setHex(hex);
+      });
+      bulbMeshes.forEach((bulb, i) => {
+        const hex = colors[(i + 1) % colors.length];
+        bulb.material.color.setHex(hex);
+        bulb.material.emissive.setHex(hex);
+      });
+    }
     applyPalette(0);
 
-    document.getElementById("toggleLights").addEventListener("click", () => {
-      paletteIndex = (paletteIndex + 1) % lightPalettes.length;
-      applyPalette(paletteIndex);
-    });
+    // Gift Boxes around Tree
+    function createGiftBox(w, h, d, boxColor, ribbonColor, pos, rotY = 0) {
+      const group = new THREE.Group();
+      const boxMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        new THREE.MeshStandardMaterial({ color: boxColor, roughness: 0.4, metalness: 0.15 })
+      );
+      boxMesh.position.y = h / 2;
+      boxMesh.castShadow = true;
+      boxMesh.receiveShadow = true;
+      group.add(boxMesh);
 
-    // สร้างหิมะตก
-    let snowEnabled = true;
-    const snowflakes = [];
+      const ribbonMat = new THREE.MeshStandardMaterial({ color: ribbonColor, roughness: 0.3, metalness: 0.3 });
+      const r1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.03, h + 0.02, d * 0.18), ribbonMat);
+      r1.position.y = h / 2;
+      group.add(r1);
 
-    for (let i = 0; i < 45; i++) {
-      const flake = document.createElement("div");
-      flake.className = "snowflake";
-      const size = Math.random() * 5 + 3;
-      flake.style.width = `${size}px`;
-      flake.style.height = `${size}px`;
-      flake.style.left = `${Math.random() * 100}vw`;
-      flake.style.animationDuration = `${Math.random() * 5 + 4}s`;
-      flake.style.animationDelay = `${Math.random() * 5}s`;
-      document.body.appendChild(flake);
-      snowflakes.push(flake);
+      const r2 = new THREE.Mesh(new THREE.BoxGeometry(w * 0.18, h + 0.02, d + 0.03), ribbonMat);
+      r2.position.y = h / 2;
+      group.add(r2);
+
+      group.position.copy(pos);
+      group.rotation.y = rotY;
+      scene.add(group);
     }
 
-    document.getElementById("toggleSnow").addEventListener("click", () => {
-      snowEnabled = !snowEnabled;
-      snowflakes.forEach(f => {
-        f.style.display = snowEnabled ? "block" : "none";
+    createGiftBox(0.85, 0.65, 0.85, 0xdc2626, 0xfacc15, new THREE.Vector3(1.55, 0.05, 1.35), 0.35);
+    createGiftBox(0.65, 0.55, 0.65, 0x2563eb, 0xfef08a, new THREE.Vector3(-1.8, 0.05, 1.55), -0.45);
+    createGiftBox(0.75, 0.8, 0.75, 0xd97706, 0xfef2f2, new THREE.Vector3(1.95, 0.05, -1.1), 0.7);
+    createGiftBox(0.55, 0.45, 0.55, 0x9333ea, 0xfde047, new THREE.Vector3(0.45, 0.05, 2.35), -0.2);
+
+    // Cute 3D Holiday Seal next to the Tree
+    const sealGroup = new THREE.Group();
+    sealGroup.position.set(-1.35, 0.05, 2.55);
+    sealGroup.rotation.y = 0.52;
+    scene.add(sealGroup);
+
+    const sealFurMat = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      roughness: 0.78,
+      metalness: 0.02
+    });
+    const sealBellyMat = new THREE.MeshStandardMaterial({
+      color: 0xf8fafc,
+      roughness: 0.82
+    });
+    const darkMat = new THREE.MeshStandardMaterial({
+      color: 0x1e293b,
+      roughness: 0.3
+    });
+    const santaRedMat = new THREE.MeshStandardMaterial({
+      color: 0xdc2626,
+      roughness: 0.65
+    });
+    const whiteTrimMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.85
+    });
+
+    const bodyMesh = new THREE.Mesh(new THREE.SphereGeometry(0.66, 28, 24), sealFurMat);
+    bodyMesh.scale.set(0.95, 0.85, 1.25);
+    bodyMesh.position.set(0, 0.52, -0.05);
+    bodyMesh.castShadow = true;
+    bodyMesh.receiveShadow = true;
+    sealGroup.add(bodyMesh);
+
+    const bellyMesh = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 20), sealBellyMat);
+    bellyMesh.scale.set(0.82, 0.78, 0.9);
+    bellyMesh.position.set(0, 0.48, 0.25);
+    sealGroup.add(bellyMesh);
+
+    const tailGeo = new THREE.ConeGeometry(0.24, 0.65, 14);
+    const leftTail = new THREE.Mesh(tailGeo, sealFurMat);
+    leftTail.rotation.x = Math.PI / 2.2;
+    leftTail.rotation.z = 0.25;
+    leftTail.scale.set(1.1, 1, 0.35);
+    leftTail.position.set(-0.18, 0.24, -0.82);
+    leftTail.castShadow = true;
+    sealGroup.add(leftTail);
+
+    const rightTail = leftTail.clone();
+    rightTail.rotation.z = -0.25;
+    rightTail.position.x = 0.18;
+    sealGroup.add(rightTail);
+
+    const flipperGeo = new THREE.SphereGeometry(0.24, 16, 12);
+    flipperGeo.scale(1.35, 0.28, 0.75);
+    const leftFlipper = new THREE.Mesh(flipperGeo, sealFurMat);
+    leftFlipper.position.set(-0.56, 0.44, 0.18);
+    leftFlipper.rotation.z = -0.35;
+    leftFlipper.rotation.y = 0.3;
+    leftFlipper.castShadow = true;
+    sealGroup.add(leftFlipper);
+
+    const rightFlipper = new THREE.Mesh(flipperGeo, sealFurMat);
+    rightFlipper.position.set(0.56, 0.44, 0.18);
+    rightFlipper.rotation.z = 0.35;
+    rightFlipper.rotation.y = -0.3;
+    rightFlipper.castShadow = true;
+    sealGroup.add(rightFlipper);
+
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 1.12, 0.38);
+    sealGroup.add(headGroup);
+
+    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.46, 28, 24), sealFurMat);
+    headMesh.scale.set(1.05, 0.95, 1.02);
+    headMesh.castShadow = true;
+    headGroup.add(headMesh);
+
+    const snoutMesh = new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 16), sealBellyMat);
+    snoutMesh.scale.set(1.15, 0.85, 1.0);
+    snoutMesh.position.set(0, -0.05, 0.42);
+    headGroup.add(snoutMesh);
+
+    const noseMesh = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12), darkMat);
+    noseMesh.scale.set(1.2, 0.85, 0.9);
+    noseMesh.position.set(0, 0.02, 0.56);
+    headGroup.add(noseMesh);
+
+    const eyeGeo = new THREE.SphereGeometry(0.075, 16, 16);
+    const shineGeo = new THREE.SphereGeometry(0.026, 10, 10);
+    const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+    [-0.17, 0.17].forEach((xPos) => {
+      const eye = new THREE.Mesh(eyeGeo, darkMat);
+      eye.position.set(xPos, 0.08, 0.4);
+      headGroup.add(eye);
+
+      const shine = new THREE.Mesh(shineGeo, shineMat);
+      shine.position.set(xPos + 0.022, 0.105, 0.465);
+      headGroup.add(shine);
+    });
+
+    const whiskerGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.28, 6);
+    whiskerGeo.rotateZ(Math.PI / 2);
+    [-1, 1].forEach((dir) => {
+      [-0.08, -0.02, 0.04].forEach((yOff, idx) => {
+        const w = new THREE.Mesh(whiskerGeo, new THREE.MeshStandardMaterial({ color: 0xcbd5e1 }));
+        w.position.set(dir * 0.26, yOff, 0.44);
+        w.rotation.y = dir * (0.25 + idx * 0.06);
+        w.rotation.z = dir * 0.08;
+        headGroup.add(w);
       });
     });
+
+    const scarfGeo = new THREE.TorusGeometry(0.46, 0.1, 14, 28);
+    scarfGeo.rotateX(Math.PI / 2 + 0.15);
+    const scarfMesh = new THREE.Mesh(scarfGeo, santaRedMat);
+    scarfMesh.position.set(0, 0.82, 0.22);
+    scarfMesh.castShadow = true;
+    sealGroup.add(scarfMesh);
+
+    const scarfTail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.42, 0.07), santaRedMat);
+    scarfTail.position.set(0.24, 0.62, 0.6);
+    scarfTail.rotation.x = -0.22;
+    scarfTail.rotation.z = -0.15;
+    scarfTail.castShadow = true;
+    sealGroup.add(scarfTail);
+
+    const hatGroup = new THREE.Group();
+    hatGroup.position.set(0, 0.36, 0.02);
+    hatGroup.rotation.x = -0.18;
+    hatGroup.rotation.z = -0.16;
+    headGroup.add(hatGroup);
+
+    const brimGeo = new THREE.TorusGeometry(0.34, 0.09, 14, 24);
+    brimGeo.rotateX(Math.PI / 2);
+    const brimMesh = new THREE.Mesh(brimGeo, whiteTrimMat);
+    brimMesh.castShadow = true;
+    hatGroup.add(brimMesh);
+
+    const hatConeGeo = new THREE.ConeGeometry(0.33, 0.62, 20);
+    const hatConeMesh = new THREE.Mesh(hatConeGeo, santaRedMat);
+    hatConeMesh.position.set(0.06, 0.32, -0.04);
+    hatConeMesh.rotation.z = -0.28;
+    hatConeMesh.castShadow = true;
+    hatGroup.add(hatConeMesh);
+
+    const pomMesh = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), whiteTrimMat);
+    pomMesh.position.set(0.22, 0.6, -0.06);
+    pomMesh.castShadow = true;
+    hatGroup.add(pomMesh);
+
+    sealGroup.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.userData = { type: "seal" };
+        interactiveMeshes.push(obj);
+      }
+    });
+
+    // Background Pine Trees
+    function createBackgroundTree(x, z, scale) {
+      const g = new THREE.Group();
+      const trunkM = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18 * scale, 0.25 * scale, 0.8 * scale, 8),
+        trunkMat
+      );
+      trunkM.position.y = 0.4 * scale;
+      g.add(trunkM);
+
+      for (let i = 0; i < 3; i++) {
+        const coneM = new THREE.Mesh(
+          new THREE.ConeGeometry((1.2 - i * 0.28) * scale, (1.35 - i * 0.2) * scale, 12),
+          foliageMat
+        );
+        coneM.position.y = (1.1 + i * 0.72) * scale;
+        g.add(coneM);
+      }
+      g.position.set(x, 0, z);
+      scene.add(g);
+    }
+
+    createBackgroundTree(-5.2, -4.5, 1.15);
+    createBackgroundTree(-3.2, -6.5, 1.4);
+    createBackgroundTree(3.8, -5.8, 1.3);
+    createBackgroundTree(5.8, -3.8, 1.05);
+    createBackgroundTree(-6.8, -1.2, 0.95);
+    createBackgroundTree(6.6, -1.5, 1.1);
+
+    // Falling Snow Particles
+    const snowCount = 900;
+    const snowPositions = new Float32Array(snowCount * 3);
+    const snowSpeeds = new Float32Array(snowCount);
+
+    for (let i = 0; i < snowCount; i++) {
+      snowPositions[i * 3] = (Math.random() - 0.5) * 28;
+      snowPositions[i * 3 + 1] = Math.random() * 16;
+      snowPositions[i * 3 + 2] = (Math.random() - 0.5) * 28;
+      snowSpeeds[i] = 0.015 + Math.random() * 0.03;
+    }
+
+    const snowGeo = new THREE.BufferGeometry();
+    snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPositions, 3));
+
+    const snowMat = new THREE.PointsMaterial({
+      color: 0xffffff,
+      size: 0.14,
+      transparent: true,
+      opacity: 0.88,
+      depthWrite: false
+    });
+
+    const snowPoints = new THREE.Points(snowGeo, snowMat);
+    scene.add(snowPoints);
+
+    // Raycaster for clicking ornaments or the seal
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let sealBounceTimer = 0;
+    let pointerDownPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+
+    renderer.domElement.addEventListener("pointerup", (e) => {
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist > 6) return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(interactiveMeshes, false);
+      if (hits.length > 0) {
+        const hit = hits[0].object;
+        if (hit.userData.type === "seal") {
+          sealBounceTimer = 1.0;
+          if (musicBox.ctx) {
+            musicBox.playBellNote(783.99, 0.25, false);
+          }
+        } else if (hit.userData.type === "ornament") {
+          const colors = lightPalettes[paletteIdx];
+          const nextColor = colors[Math.floor(Math.random() * colors.length)];
+          hit.material.color.setHex(nextColor);
+          hit.material.emissive.setHex(nextColor);
+          hit.scale.setScalar(1.35);
+          if (musicBox.ctx) {
+            musicBox.playBellNote(1046.5, 0.2, false);
+          }
+          setTimeout(() => hit.scale.setScalar(1), 180);
+        }
+      }
+    });
+
+    // UI Controls
+    let autoSpin = true;
+    let snowVisible = true;
+
+    document.getElementById("toggleSpin").addEventListener("click", () => {
+      autoSpin = !autoSpin;
+    });
+
+    document.getElementById("cycleLights").addEventListener("click", () => {
+      paletteIdx = (paletteIdx + 1) % lightPalettes.length;
+      applyPalette(paletteIdx);
+    });
+
+    document.getElementById("toggleSnow").addEventListener("click", () => {
+      snowVisible = !snowVisible;
+      snowPoints.visible = snowVisible;
+    });
+
+    document.getElementById("resetCamera").addEventListener("click", () => {
+      camera.position.copy(defaultCamPos);
+      controls.target.set(0, 2.5, 0);
+      controls.update();
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Animation Loop
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+
+      if (autoSpin) {
+        treeGroup.rotation.y += 0.0045;
+      }
+
+      starMesh.rotation.y = elapsed * 1.1;
+      const starScale = 1 + Math.sin(elapsed * 3.2) * 0.08;
+      starMesh.scale.setScalar(starScale);
+
+      bulbMeshes.forEach((bulb) => {
+        const pulse = 0.65 + 0.75 * Math.sin(elapsed * 3.5 + bulb.userData.phase);
+        bulb.material.emissiveIntensity = Math.max(0.2, pulse);
+      });
+
+      // Gentle seal sway & bounce (sways slightly faster while music is playing)
+      const swaySpeed = musicBox.isPlaying ? 3.2 : 1.8;
+      const swayAmp = musicBox.isPlaying ? 0.085 : 0.05;
+      const breathe = 1 + Math.sin(elapsed * 2.4) * 0.025;
+      bodyMesh.scale.set(0.95 * breathe, 0.85 * breathe, 1.25 * breathe);
+      headGroup.rotation.z = Math.sin(elapsed * swaySpeed) * swayAmp;
+
+      if (sealBounceTimer > 0) {
+        sealBounceTimer = Math.max(0, sealBounceTimer - 0.03);
+        const hop = Math.sin((1 - sealBounceTimer) * Math.PI) * 0.35;
+        sealGroup.position.y = 0.05 + hop;
+        headGroup.rotation.x = -Math.sin((1 - sealBounceTimer) * Math.PI) * 0.25;
+      } else {
+        sealGroup.position.y = 0.05;
+        headGroup.rotation.x = Math.sin(elapsed * 1.5) * 0.03;
+      }
+
+      if (snowVisible) {
+        const posAttr = snowGeo.getAttribute("position");
+        for (let i = 0; i < snowCount; i++) {
+          let x = posAttr.getX(i) + Math.sin(elapsed + i) * 0.006;
+          let y = posAttr.getY(i) - snowSpeeds[i];
+          let z = posAttr.getZ(i) + Math.cos(elapsed + i * 0.7) * 0.006;
+
+          if (y < 0.05) {
+            y = 15.5;
+            x = (Math.random() - 0.5) * 28;
+            z = (Math.random() - 0.5) * 28;
+          }
+          posAttr.setXYZ(i, x, y, z);
+        }
+        posAttr.needsUpdate = true;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    animate();
   </script>
 </body>
 </html>
