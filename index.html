@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas 🎄</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #102542 0%, #071120 70%, #030712 100%);
+      color: #fff;
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* พื้นหิมะด้านล่าง */
+    .ground {
+      position: fixed;
+      bottom: -40px;
+      left: -10%;
+      width: 120%;
+      height: 110px;
+      background: linear-gradient(to bottom, #e2e8f0, #cbd5e1);
+      border-radius: 50% 50% 0 0;
+      box-shadow: 0 -10px 30px rgba(255, 255, 255, 0.15);
+      z-index: 1;
+    }
+
+    .scene {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    /* ดาวบนยอดต้นไม้ */
+    .star {
+      width: 0;
+      height: 0;
+      margin-bottom: -14px;
+      z-index: 10;
+      position: relative;
+      border-right: 26px solid transparent;
+      border-bottom: 18px solid #fde047;
+      border-left: 26px solid transparent;
+      transform: rotate(35deg);
+      filter: drop-shadow(0 0 14px #facc15);
+      animation: starPulse 2s ease-in-out infinite alternate;
+    }
+    .star::before {
+      content: "";
+      position: absolute;
+      top: -12px;
+      left: -17px;
+      border-bottom: 20px solid #fde047;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      transform: rotate(-35deg);
+    }
+    .star::after {
+      content: "";
+      position: absolute;
+      top: 1px;
+      left: -26px;
+      border-right: 26px solid transparent;
+      border-bottom: 18px solid #fde047;
+      border-left: 26px solid transparent;
+      transform: rotate(-70deg);
+    }
+
+    @keyframes starPulse {
+      from { transform: rotate(35deg) scale(0.95); filter: drop-shadow(0 0 10px #facc15); }
+      to   { transform: rotate(35deg) scale(1.1);  filter: drop-shadow(0 0 24px #fef08a); }
+    }
+
+    /* ชั้นใบสน */
+    .tree {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .tier {
+      width: 0;
+      height: 0;
+      border-left: solid transparent;
+      border-right: solid transparent;
+      border-bottom: solid #15803d;
+      position: relative;
+      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
+    }
+
+    .tier-1 {
+      border-left-width: 65px;
+      border-right-width: 65px;
+      border-bottom-width: 85px;
+      border-bottom-color: #22c55e;
+      z-index: 4;
+    }
+
+    .tier-2 {
+      border-left-width: 95px;
+      border-right-width: 95px;
+      border-bottom-width: 110px;
+      border-bottom-color: #16a34a;
+      margin-top: -35px;
+      z-index: 3;
+    }
+
+    .tier-3 {
+      border-left-width: 125px;
+      border-right-width: 125px;
+      border-bottom-width: 130px;
+      border-bottom-color: #15803d;
+      margin-top: -45px;
+      z-index: 2;
+    }
+
+    .tier-4 {
+      border-left-width: 155px;
+      border-right-width: 155px;
+      border-bottom-width: 150px;
+      border-bottom-color: #166534;
+      margin-top: -55px;
+      z-index: 1;
+    }
+
+    /* ลำต้น */
+    .trunk {
+      width: 44px;
+      height: 55px;
+      background: linear-gradient(to right, #5c3a21, #784b2a, #4a2e19);
+      border-radius: 0 0 6px 6px;
+      box-shadow: inset 0 6px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ลูกบอลไฟประดับ */
+    .ornament {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      z-index: 6;
+      animation: blink 1.6s infinite alternate;
+      cursor: pointer;
+    }
+
+    @keyframes blink {
+      0%   { opacity: 0.45; transform: scale(0.9); }
+      100% { opacity: 1;    transform: scale(1.15); }
+    }
+
+    /* ข้อความและปุ่มควบคุม */
+    .title {
+      margin-top: 22px;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-align: center;
+      background: linear-gradient(90deg, #fef08a, #fca5a5, #86efac);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 20px rgba(255, 255, 255, 0.15);
+    }
+
+    .controls {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      padding: 8px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      font-size: 0.9rem;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    button:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    /* หิมะตก */
+    .snowflake {
+      position: fixed;
+      top: -10px;
+      background: #fff;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.85;
+      z-index: 5;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <div class="star" title="Merry Christmas!"></div>
+    <div class="tree" id="tree">
+      <div class="tier tier-1"></div>
+      <div class="tier tier-2"></div>
+      <div class="tier tier-3"></div>
+      <div class="tier tier-4"></div>
+    </div>
+    <div class="trunk"></div>
+    <h1 class="title">Merry Christmas &amp; Happy New Year</h1>
+    <div class="controls">
+      <button id="toggleLights">สลับโหมดไฟ</button>
+      <button id="toggleSnow">เปิด/ปิดหิมะ</button>
+    </div>
+  </div>
+
+  <div class="ground"></div>
+
+  <script>
+    const tree = document.getElementById("tree");
+    const lightPalettes = [
+      ["#ef4444", "#facc15", "#38bdf8", "#f472b6", "#a78bfa"],
+      ["#fde047", "#fef9c3", "#f59e0b", "#ffffff", "#fcd34d"],
+      ["#38bdf8", "#818cf8", "#e0f2fe", "#c084fc", "#f8fafc"]
+    ];
+    let paletteIndex = 0;
+
+    // ตำแหน่งไฟประดับบนต้นไม้ (x เทียบจากกึ่งกลางต้นไม้, y จากยอดต้นไม้)
+    const positions = [
+      { x: -12, y: 55 },  { x: 18, y: 68 },
+      { x: -35, y: 115 }, { x: 5, y: 125 },   { x: 40, y: 132 },
+      { x: -55, y: 185 }, { x: -15, y: 195 }, { x: 25, y: 188 },  { x: 60, y: 202 },
+      { x: -80, y: 260 }, { x: -35, y: 272 }, { x: 10, y: 262 },  { x: 50, y: 278 }, { x: 85, y: 268 },
+      { x: -105, y: 335 },{ x: -55, y: 345 }, { x: -5, y: 338 },  { x: 45, y: 348 }, { x: 100, y: 336 }
+    ];
+
+    const ornaments = positions.map((pos, idx) => {
+      const dot = document.createElement("div");
+      dot.className = "ornament";
+      dot.style.left = `calc(50% + ${pos.x}px - 7px)`;
+      dot.style.top = `${pos.y}px`;
+      dot.style.animationDelay = `${(idx % 5) * 0.3}s`;
+      tree.appendChild(dot);
+      return dot;
+    });
+
+    function applyPalette(index) {
+      const colors = lightPalettes[index];
+      ornaments.forEach((dot, i) => {
+        const color = colors[i % colors.length];
+        dot.style.backgroundColor = color;
+        dot.style.boxShadow = `0 0 12px ${color}, 0 0 22px ${color}`;
+      });
+    }
+
+    applyPalette(0);
+
+    document.getElementById("toggleLights").addEventListener("click", () => {
+      paletteIndex = (paletteIndex + 1) % lightPalettes.length;
+      applyPalette(paletteIndex);
+    });
+
+    // สร้างหิมะตก
+    let snowEnabled = true;
+    const snowflakes = [];
+
+    for (let i = 0; i < 45; i++) {
+      const flake = document.createElement("div");
+      flake.className = "snowflake";
+      const size = Math.random() * 5 + 3;
+      flake.style.width = `${size}px`;
+      flake.style.height = `${size}px`;
+      flake.style.left = `${Math.random() * 100}vw`;
+      flake.style.animationDuration = `${Math.random() * 5 + 4}s`;
+      flake.style.animationDelay = `${Math.random() * 5}s`;
+      document.body.appendChild(flake);
+      snowflakes.push(flake);
+    }
+
+    document.getElementById("toggleSnow").addEventListener("click", () => {
+      snowEnabled = !snowEnabled;
+      snowflakes.forEach(f => {
+        f.style.display = snowEnabled ? "block" : "none";
+      });
+    });
+  </script>
+</body>
+</html>
